@@ -1,0 +1,3 @@
+﻿product_id,product_name,product_type,status
+PRD001,自营产品A,PROPRIETARY,ACTIVE
+PRD002,资管产品A,ASSET_MANAGEMENT,ACTIVE

@@ -1,0 +1,4 @@
+﻿portfolio_id,portfolio_name,product_id,portfolio_type,status
+PFT001,股票组合A,PRD001,STOCK,ACTIVE
+PFT002,债券组合A,PRD001,BOND,ACTIVE
+PFT003,股票组合B,PRD002,STOCK,ACTIVE

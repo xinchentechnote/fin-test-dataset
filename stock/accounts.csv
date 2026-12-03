@@ -1,0 +1,4 @@
+﻿account_id,account_name,account_type,market,status
+ACC001,股票账户A,STOCK,SSE,ACTIVE
+ACC002,股票账户B,STOCK,SZSE,ACTIVE
+ACC003,信用账户A,CREDIT,SSE,ACTIVE

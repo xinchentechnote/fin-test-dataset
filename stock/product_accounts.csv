@@ -1,0 +1,4 @@
+﻿product_id,account_id,valid_from,valid_to
+PRD001,ACC001,2026-01-01,
+PRD001,ACC003,2026-01-01,
+PRD002,ACC002,2026-01-01,

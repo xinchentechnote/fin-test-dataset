@@ -32,7 +32,7 @@
 
 | 业务类型 | 目录 | 覆盖市场 | 状态 |
 |---|---|---|---|
-| 股票 | `stock/` | SSE / SZSE / BSE | Phase 2 提供 |
+| 股票 | `stock/` | SSE / SZSE / BSE | ✅ 已提供（v0.2.0） |
 | 债券 | `bond/` | SSE / SZSE | Phase 3 按需 |
 | 基金 | `fund/` | SSE / SZSE | Phase 3 按需 |
 | 期货 | `futures/` | CFFEX / SHFE / DCE / CZCE / GFEX | Phase 3 按需 |
@@ -69,7 +69,7 @@
 初始状态：ACC001 初始资金 10000000.00 CNY（可用 8000000.00），持有 STK001 100000 股（可用 80000）
 ```
 
-> 以上为引用格式示例，具体 ID 与数据以各业务目录 CSV 为准（Phase 2 起提供）。
+> 股票数据集已提供（`stock/`，v0.2.0）；引用时以对应业务目录的 CSV 实际内容为准。
 
 详细指引见 [docs/usage-guide.md](docs/usage-guide.md) 与 [docs/examples.md](docs/examples.md)。
 
@@ -128,8 +128,8 @@ Phase 4 提供，只做基础数据质量检查（可解析、必填、ID 重复
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| Phase 1 | 项目结构与规范设计 | ✅ 当前 |
-| Phase 2 | 股票业务完整样本数据 | 待开始 |
+| Phase 1 | 项目结构与规范设计 | ✅ 完成（v0.1.0） |
+| Phase 2 | 股票业务完整样本数据 | ✅ 完成（v0.2.0） |
 | Phase 3 | 债券 / 基金 / 期货 / 期权样本 | 待开始 |
 | Phase 4 | 数据质量校验脚本 | 待开始 |
 | Phase 5 | 三方使用示例完善 | 待开始 |
