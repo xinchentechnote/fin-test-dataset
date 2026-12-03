@@ -1,0 +1,11 @@
+# 系统文件
+.DS_Store
+
+# Office/WPS 编辑 CSV 时产生的临时锁文件
+~$*
+
+# 临时文件
+*.tmp
+
+# XLSX 不是正式数据格式，禁止入库（见 docs/data-conventions.md）
+*.xlsx
