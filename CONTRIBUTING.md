@@ -15,7 +15,7 @@
 1. 先确认诉求是否已被现有数据覆盖（查 docs/data-dictionary.md 与各 CSV）。
 2. 字段级变更：先更新 docs/data-dictionary.md（及涉及的枚举注册表），再动数据。
 3. 修改 CSV（注意 data-conventions.md 第 6 节的编码与前导零事项）。
-4. 运行 `python tools/validate.py`（Phase 4 提供；在此之前请人工对照数据字典检查）。
+4. 运行 `python3 tools/validate.py`（仅依赖 Python 3 标准库；校验规则与数据字典、枚举注册表一致，改字段时先改文档再改脚本）。
 5. 在 CHANGELOG.md 登记变更（日期、内容、影响）。
 6. 提交评审：至少一名非提交者确认业务合理性。
 
@@ -45,4 +45,5 @@ tools:       校验脚本增加持仓自洽检查
 
 ## 工具
 
-- `python tools/validate.py`：数据质量校验（Phase 4 提供），仅依赖 Python 标准库，不引入第三方依赖。
+- `python3 tools/validate.py`：数据质量校验（编码/BOM、必填、唯一键、全局 ID、引用、枚举、格式、自洽约束），仅依赖 Python 标准库。
+- 校验失败不影响他人浏览数据，但**不允许合入未通过校验的数据变更**；告警需要人工确认后在 CHANGELOG 说明。

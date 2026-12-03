@@ -94,9 +94,14 @@
 - **新增文件**：文件名按命名规范，先在数据字典登记字段定义，再创建文件录入数据。
 - **新增业务类型目录**：按 CONTRIBUTING.md 流程执行，小样本起步。
 
-## 8. 数据校验范围（Phase 4 实现）
+## 8. 数据校验（已实现：tools/validate.py）
 
-`python tools/validate.py` 检查：
+```bash
+python3 tools/validate.py          # 校验全部业务目录
+python3 tools/validate.py stock    # 只校验指定目录
+```
+
+脚本只依赖 Python 3 标准库，校验规则与本文档及数据字典一致：
 
 1. CSV 可正常解析（编码、列数、转义）。
 2. 必填字段非空。
