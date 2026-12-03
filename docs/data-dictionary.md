@@ -9,7 +9,7 @@
 - 标注 (FK) 的字段引用其他文件主键，校验脚本检查引用存在。
 - 「唯一键」= 文件内不允许重复的字段组合。
 
-本文档第 1～8 节为 `stock/` 目录的字段定义（Phase 2 数据以此为基准）；第 9～13 节为其他业务的**规划字段**（Phase 3 落地时如有调整，以更新后的本文档为准）。
+本文档第 1～8 节为 `stock/` 目录的字段定义（完整数据集样板）；第 9～13 节为其他业务目录的字段定义（v0.3.0 已实施，覆盖范围见各节说明）。
 
 ## 1. instruments.csv（金融标的，以股票为例）
 
@@ -117,7 +117,9 @@
 
 约束：`available_quantity + frozen_quantity = total_quantity`；数量 ≥ 0；`avg_cost` ≥ 0；标的必须存在于本目录 instruments。
 
-## 9. bond/instruments.csv（债券标的，Phase 3 规划）
+## 9. bond/instruments.csv（债券标的，v0.3.0 已实施）
+
+> 覆盖范围说明：债券目录第一阶段只维护标的（国债、金融债、信用债样本已落地；地方政府债暂缺可在公开行情渠道核实到的可靠样本，为避免编造留待后续补充，见 CHANGELOG）。账户、产品、组合与初始状态按需扩展，字段复用通用文件。
 
 | 字段 | 含义 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
@@ -133,10 +135,12 @@
 | value_date | 起息日 | 日期 | 否 | |
 | maturity_date | 到期日 | 日期 | 是 | |
 | price_tick | 最小变动价位 | 价格 | 是 | |
-| trading_unit | 申报单位（张） | 整数 | 是 | 落地时按交易所规则核实后填写 |
+| trading_unit | 申报单位（张） | 整数 | 否 | | 交易所申报口径待核实，核实前留空（空 = 未提供） |
 | status | 状态 | 枚举 | 是 | ACTIVE / DELISTED |
 
-## 10. fund/instruments.csv（基金标的，Phase 3 规划）
+## 10. fund/instruments.csv（基金标的，v0.3.0 已实施）
+
+> 覆盖范围说明：基金目录第一阶段只维护标的（ETF / LOF / 货币基金 / 债券基金样本已落地）。
 
 | 字段 | 含义 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
@@ -147,13 +151,15 @@
 | fund_type | 基金类型 | 枚举 | 是 | ETF / LOF / MONEY_MARKET / BOND_FUND |
 | instrument_type | 业务类型 | 枚举 | 是 | 本文件固定 FUND |
 | subscribe_redeem | 申赎方式 | 枚举 | 是 | PRIMARY_ONLY / PRIMARY_AND_SECONDARY / SECONDARY_ONLY |
-| underlying_index | 跟踪指数 | 字符串 | 否 | ETF 选填 |
+| underlying_index | 跟踪指数 | 字符串 | 否 | 沪深300 | 仅 ETF 适用；货币基金 / 债券基金 / LOF 留空 |
 | currency | 币种 | 枚举 | 是 | CNY |
 | lot_size | 交易单位（份/手） | 整数 | 是 | |
 | price_tick | 最小变动价位 | 价格 | 是 | |
 | status | 状态 | 枚举 | 是 | ACTIVE / DELISTED |
 
-## 11. futures/instruments.csv（期货合约，Phase 3 规划）
+## 11. futures/instruments.csv（期货合约，v0.3.0 已实施）
+
+> 覆盖范围说明：期货目录维护标的 + 账户 + 初始资金（保证金模型）+ 初始持仓（多空双向）；产品 / 组合按需扩展。security_name 采用行情源合约简称（如 IF2703 简称「沪深2703」）。
 
 | 字段 | 含义 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
@@ -173,7 +179,9 @@
 
 时效性约定：合约数据整体的数据基准日期记录在 CHANGELOG 对应版本条目；单条合约的有效状态由 `last_trade_date + status` 表达。
 
-## 12. options/instruments.csv（期权合约，Phase 3 规划）
+## 12. options/instruments.csv（期权合约，v0.3.0 已实施）
+
+> 覆盖范围说明：期权目录维护标的 + 账户 + 初始资金 + 初始持仓（买方模型）；security_code / security_name 采用交易所规范化合约符号与简称（如 IO2703-C-4000 / 沪深300购27年03月4000）。underlying_code 为指数代码或标的期货合约代码，仅作描述字段，不作为校验引用。
 
 | 字段 | 含义 | 类型 | 必填 | 说明 |
 |---|---|---|---|---|
@@ -192,13 +200,52 @@
 | currency | 币种 | 枚举 | 是 | CNY |
 | status | 状态 | 枚举 | 是 | ACTIVE / EXPIRED |
 
-## 13. 期货/期权初始状态（Phase 3 规划要点）
+## 13. 期货/期权初始状态（v0.3.0 已实施）
 
-股票资金模型不直接套用于期货、期权，要点如下（落地时在本文档补充完整定义）：
+股票资金模型不直接套用于期货、期权；差异如下。账户文件复用通用结构（`account_type` 取 FUTURES / OPTIONS）。
 
-- `futures/initial_balances.csv`：在股票字段基础上增加 `margin_occupied`（占用保证金），约束 `available + frozen + margin_occupied = total`。
-- `futures/initial_positions.csv`：增加 `position_direction` 的 SHORT 取值（多空双向）、`open_price`（开仓均价）与 `margin`（该笔持仓占用保证金）。
-- 期权初始状态在期权目录落地时定义买方权利金 / 卖方保证金模型，届时二选一并写入本文档。
-- 账户、产品、组合及关系文件复用通用结构，仅 `account_type` 等枚举取值扩展。
+### 13.1 futures/initial_balances.csv（期货账户初始资金）
 
-以上规划字段在 Phase 3 落地时如需调整，以更新后的本文档为准并记录 CHANGELOG。
+| 字段 | 含义 | 类型 | 必填 | 示例 | 说明 |
+|---|---|---|---|---|---|
+| account_id | 账户 ID | ID (FK) | 是 | ACC004 | → futures/accounts.account_id |
+| currency | 币种 | 枚举 | 是 | CNY | |
+| total_balance | 总资金（静态权益） | 金额 | 是 | 20000000.00 | |
+| available_balance | 可用资金 | 金额 | 是 | 19038200.00 | |
+| frozen_balance | 冻结资金 | 金额 | 是 | 0.00 | |
+| margin_occupied | 占用保证金 | 金额 | 是 | 961800.00 | 各笔持仓 margin 之和 |
+
+唯一键：`account_id + currency`。约束：`available_balance + frozen_balance + margin_occupied = total_balance`。
+
+### 13.2 futures/initial_positions.csv（期货初始持仓）
+
+| 字段 | 含义 | 类型 | 必填 | 示例 | 说明 |
+|---|---|---|---|---|---|
+| account_id | 账户 ID | ID (FK) | 是 | ACC004 | |
+| instrument_id | 合约 ID | ID (FK) | 是 | FUT001 | → futures/instruments.instrument_id |
+| position_direction | 持仓方向 | 枚举 | 是 | SHORT | 多空双向（LONG / SHORT），为期货与股票的关键差异 |
+| total_quantity | 总持仓（手） | 数量 | 是 | 5 | |
+| available_quantity | 可用持仓（手） | 数量 | 是 | 3 | |
+| frozen_quantity | 冻结持仓（手） | 数量 | 是 | 2 | |
+| open_price | 开仓均价 | 价格 | 是 | 4060.0 | 模拟值 |
+| margin | 该笔持仓占用保证金 | 金额 | 是 | 730800.00 | 同账户各笔之和应等于余额表的 margin_occupied |
+
+唯一键：`account_id + instrument_id + position_direction`。约束：`available + frozen = total`。
+
+### 13.3 options/initial_balances.csv（期权账户初始资金）
+
+字段与股票目录完全一致（买方权利金从资金中扣减，第一阶段不模拟卖方保证金）。
+
+### 13.4 options/initial_positions.csv（期权初始持仓，买方模型）
+
+| 字段 | 含义 | 类型 | 必填 | 示例 | 说明 |
+|---|---|---|---|---|---|
+| account_id | 账户 ID | ID (FK) | 是 | ACC007 | |
+| instrument_id | 合约 ID | ID (FK) | 是 | OPT001 | → options/instruments.instrument_id |
+| position_direction | 持仓方向 | 枚举 | 是 | LONG | 买方模型第一阶段仅 LONG（卖方保证金模型待实际需要时扩展） |
+| total_quantity | 总持仓（张） | 数量 | 是 | 200 | |
+| available_quantity | 可用持仓（张） | 数量 | 是 | 200 | |
+| frozen_quantity | 冻结持仓（张） | 数量 | 是 | 0 | |
+| premium_avg_cost | 权利金均价 | 价格 | 是 | 96.20 | IO 报价单位为指数点；商品期权为元/吨 |
+
+唯一键：`account_id + instrument_id + position_direction`。约束：`available + frozen = total`。

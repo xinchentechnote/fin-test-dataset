@@ -32,11 +32,11 @@
 
 | 业务类型 | 目录 | 覆盖市场 | 状态 |
 |---|---|---|---|
-| 股票 | `stock/` | SSE / SZSE / BSE | ✅ 已提供（v0.2.0） |
-| 债券 | `bond/` | SSE / SZSE | Phase 3 按需 |
-| 基金 | `fund/` | SSE / SZSE | Phase 3 按需 |
-| 期货 | `futures/` | CFFEX / SHFE / DCE / CZCE / GFEX | Phase 3 按需 |
-| 期权 | `options/` | CFFEX / SSE / SZSE 及商品期权 | Phase 3 按需 |
+| 股票 | `stock/` | SSE / SZSE / BSE | ✅ 完整数据集（v0.2.0） |
+| 债券 | `bond/` | SSE / SZSE | ✅ 标的样本（v0.3.0，地方债待补） |
+| 基金 | `fund/` | SSE / SZSE | ✅ 标的样本（v0.3.0） |
+| 期货 | `futures/` | CFFEX / SHFE / DCE / CZCE / GFEX | ✅ 标的 + 账户 + 初始资金/持仓（v0.3.0） |
+| 期权 | `options/` | CFFEX / DCE | ✅ 标的 + 账户 + 初始资金/持仓（v0.3.0） |
 
 某交易场所不存在某业务类型时，在文档中标记为不适用，不为填满目录而虚构数据。
 
@@ -104,15 +104,16 @@ fin-test-dataset/
 1. CSV 是唯一正式数据格式（UTF-8 编码），XLSX 不入库。
 2. 先改文档（数据字典），再改数据；所有变更登记 CHANGELOG。
 3. 标准数据保持稳定：不物理删除，只通过 `status` 下线；ID 永不复用。
-4. 提交前运行 `python tools/validate.py`（Phase 4 提供）。
+4. 提交前运行 `python3 tools/validate.py`（已提供，仅依赖 Python 3 标准库）。
 
 ## 质量校验
 
 ```bash
-python tools/validate.py
+python3 tools/validate.py          # 校验全部业务目录
+python3 tools/validate.py stock    # 只校验指定目录
 ```
 
-Phase 4 提供，只做基础数据质量检查（可解析、必填、ID 重复、引用存在、枚举合法、日期数值格式、资金持仓自洽、关联有效），失败时输出文件、行号、字段和原因。校验工具只发现错误，不建设数据管理系统。
+校验覆盖：CSV 可解析（含 BOM 与编码检查）、必填字段、唯一键与全局 ID 唯一、引用存在、枚举合法、日期与数值格式、资金/持仓自洽（期货含保证金口径）、账户市场与标的交易所一致性、持仓标的/合约时效性告警。失败时输出文件、行号、字段和原因，退出码非 0。
 
 ## 文档导航
 
@@ -130,6 +131,8 @@ Phase 4 提供，只做基础数据质量检查（可解析、必填、ID 重复
 |---|---|---|
 | Phase 1 | 项目结构与规范设计 | ✅ 完成（v0.1.0） |
 | Phase 2 | 股票业务完整样本数据 | ✅ 完成（v0.2.0） |
-| Phase 3 | 债券 / 基金 / 期货 / 期权样本 | 待开始 |
-| Phase 4 | 数据质量校验脚本 | 待开始 |
-| Phase 5 | 三方使用示例完善 | 待开始 |
+| Phase 3 | 债券 / 基金 / 期货 / 期权样本 | ✅ 完成（v0.3.0） |
+| Phase 4 | 数据质量校验脚本 | ✅ 完成（v0.4.0） |
+| Phase 5 | 三方使用示例完善 | ✅ 完成（v0.5.0） |
+
+后续维护按 CONTRIBUTING.md 流程执行：新需求驱动的小步扩展，始终保持文档先行、数据可校验、变更可追溯。

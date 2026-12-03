@@ -61,8 +61,24 @@
 | 低价股 | STK006（601288 农业银行）、STK008（000002 万科A） | 小金额委托场景 |
 | 北交所标的 | STK007（920185 贝特瑞） | 第三交易所覆盖 |
 | 信用账户 | ACC003（信用账户A，CREDIT，SSE） | 业务隔离、担保品持仓 |
+| 板块规则差异 | MAIN / STAR / CHINEXT / BSE 各板样本 | 结合 board 字段 |
 
 标的样本共 8 只，覆盖 SSE / SZSE / BSE 三个交易所与主板 / 科创板 / 创业板 / 北交所四类板块；数据基准日期与模拟项说明见 CHANGELOG v0.2.0。
+
+其他业务目录的常见引用场景：
+
+| 场景 | 建议选取 | 说明 |
+|---|---|---|
+| 债券利率/期限属性 | bond：BND001～BND005 | 国债 / 金融债 / 信用债，含票面利率、起息日、到期日 |
+| 债券最小变动价位 | bond（price_tick 0.001） | 高精度价格申报场景 |
+| 基金类型差异 | fund：FND001～FND006 | ETF / LOF / 货币基金 / 债券基金，tick 0.001 |
+| 期货多空持仓 | futures：ACC004～ACC006 | LONG/SHORT 双向、open_price 与 margin 模拟值 |
+| 期货资金模型 | futures/initial_balances.csv | available + frozen + margin_occupied = total |
+| 夜盘/无夜盘品种 | futures：has_night_session 字段 | 委托时段类测试的样本维度 |
+| 股指期权（欧式） | options：OPT001～OPT004 | IO2703 系列，乘数 100、tick 0.2 |
+| 商品期权（美式） | options：OPT005/OPT006 | 豆粕 m2709 系列，乘数 10、tick 0.5 |
+
+期货 / 期权合约具有时效性：合约最后交易日、期权到期日到期后应将 status 改为 EXPIRED 并补充新合约样本（走 CONTRIBUTING 流程）。各业务目录数据基准日期见 CHANGELOG。
 
 ## 6. 程序读取示例
 

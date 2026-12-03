@@ -1,0 +1,4 @@
+﻿account_id,account_name,account_type,market,status
+ACC004,期货账户A,FUTURES,CFFEX,ACTIVE
+ACC005,期货账户B,FUTURES,SHFE,ACTIVE
+ACC006,期货账户C,FUTURES,DCE,ACTIVE

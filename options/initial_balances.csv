@@ -1,0 +1,3 @@
+﻿account_id,currency,total_balance,available_balance,frozen_balance
+ACC007,CNY,3000000.00,2500000.00,500000.00
+ACC008,CNY,1000000.00,900000.00,100000.00

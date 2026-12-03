@@ -1,0 +1,6 @@
+﻿account_id,instrument_id,position_direction,total_quantity,available_quantity,frozen_quantity,open_price,margin
+ACC004,FUT001,LONG,5,3,2,4060.0,730800.00
+ACC004,FUT003,SHORT,10,10,0,115.50,231000.00
+ACC005,FUT005,LONG,20,20,0,780.00,1560000.00
+ACC005,FUT006,SHORT,10,10,0,92000.0,460000.00
+ACC006,FUT007,LONG,50,50,0,3200.0,1280000.00

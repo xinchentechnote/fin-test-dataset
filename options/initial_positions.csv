@@ -1,0 +1,5 @@
+﻿account_id,instrument_id,position_direction,total_quantity,available_quantity,frozen_quantity,premium_avg_cost
+ACC007,OPT001,LONG,200,200,0,96.20
+ACC007,OPT002,LONG,100,100,0,71.40
+ACC008,OPT005,LONG,50,30,20,52.5
+ACC008,OPT006,LONG,30,30,0,45.50
