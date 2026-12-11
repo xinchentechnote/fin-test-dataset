@@ -98,6 +98,82 @@
 
 测试关注：欧式（OPT001～004，仅到期日可行权）与美式（OPT005/006，到期前任意交易日可行权）的行为差异、权利金均价（premium_avg_cost）口径、冻结持仓（ACC008 的 OPT005 有 20 张冻结）不可行权。
 
+## 示例四：自动化测试中的数据集使用
+
+数据集进入 CI 流程的方式：`validate.py 门禁 → 按业务目录加载 → 以 initial_* 初始化环境 → 执行交易/风控用例`。测试代码只依赖**稳定的 ID 与初始状态**（数据契约见 usage-guide 第 6 节），扩展场景在运行时合成，不修改仓库文件。
+
+```python
+# tests/conftest.py —— 标准数据集加载为 pytest fixtures
+import csv
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+
+DATASET = Path(__file__).parents[1] / "stock"
+
+
+def _read(name: str):
+    with open(DATASET / name, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+@pytest.fixture(scope="session")
+def instruments() -> dict:
+    return {row["instrument_id"]: row for row in _read("instruments.csv")}
+
+
+@pytest.fixture(scope="session")
+def accounts() -> dict:
+    return {row["account_id"]: row for row in _read("accounts.csv")}
+
+
+@pytest.fixture(scope="session")
+def initial_balances() -> dict:
+    return {row["account_id"]: row for row in _read("initial_balances.csv")}
+
+
+@pytest.fixture(scope="session")
+def initial_positions() -> dict:
+    positions = {}
+    for row in _read("initial_positions.csv"):
+        positions.setdefault(row["account_id"], []).append(row)
+    return positions
+
+
+# tests/test_risk_baseline.py —— 风控用例的静态前置断言
+def test_suspended_instrument_blocked(instruments):
+    """TC06 停牌拦截：STK008 为模拟停牌样本（CHANGELOG v0.2.0）。"""
+    assert instruments["STK008"]["status"] == "SUSPENDED"
+
+
+def test_acc001_balance_consistent(initial_balances):
+    """资金自洽：可用 + 冻结 = 总资金（与校验脚本同一约束）。"""
+    bal = initial_balances["ACC001"]
+    assert (Decimal(bal["available_balance"]) + Decimal(bal["frozen_balance"])
+            == Decimal(bal["total_balance"]))
+
+
+def test_acc001_frozen_position_available(initial_positions):
+    """TC04 冻结持仓口径：ACC001 的 STK001 含 20000 股冻结。"""
+    pos = {p["instrument_id"]: p for p in initial_positions["ACC001"]}
+    stk001 = pos["STK001"]
+    assert int(stk001["total_quantity"]) - int(stk001["available_quantity"]) == 20000
+
+
+def test_business_isolation(accounts, instruments):
+    """TC05 业务隔离：股票账户的 market 与所持标的交易所一致。"""
+    assert accounts["ACC001"]["market"] == "SSE"
+    assert instruments["STK001"]["exchange"] == "SSE"
+```
+
+工程约定：
+
+- CI 第一步运行 `python3 tools/validate.py`，数据基线无效则直接失败，用例结果才可信。
+- 断言引用 **ID + 初始状态值**（如 ACC001 的冻结资金 2000000.00），不引用名称与行序；数据演进时用例不失效。
+- 被测系统（交易/风控）的自动化环境用 `initial_*` 文件做**初始化种子**，保证「用例前置 = 标准初始状态」在本地与 CI 一致。
+- 并发、乱序、重复等扩展场景的输入数据在测试代码中运行时合成，不回流仓库；确有沉淀价值的样本走 CONTRIBUTING 流程。
+
 ---
 
 > 本文件为 v0.5.0；新增业务场景示例请按 CONTRIBUTING.md 流程补充，保持「引用块 + 规则 + 三方关注点」的结构。

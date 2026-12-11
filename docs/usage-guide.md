@@ -47,6 +47,7 @@
   - 需要沉淀为标准数据的扩展，按 CONTRIBUTING.md 流程提交评审。
   - 扩展数据不要复用标准 ID，避免与标准数据混淆。
 - 业务隔离验证：不同业务目录即业务边界（如 stock 数据集账户不应能交易 futures 标的）。
+- **自动化测试**：把标准数据集作为 CI 中的种子数据与断言基线，数据契约见第 6 节，完整代码示例见 examples.md 示例四。
 
 ## 5. 场景与标准数据选取
 
@@ -78,9 +79,33 @@
 | 股指期权（欧式） | options：OPT001～OPT004 | IO2703 系列，乘数 100、tick 0.2 |
 | 商品期权（美式） | options：OPT005/OPT006 | 豆粕 m2709 系列，乘数 10、tick 0.5 |
 
+风控系统的常见维度与标准数据对照（需求描述与用例设计可直接引用）：
+
+| 风控维度 | 标准数据支撑 |
+|---|---|
+| 资金充足性 / 可用水位 | stock/initial_balances（ACC001 冻结 2000000.00 口径）；futures 资金表含保证金口径 |
+| 持仓集中度（账户 / 组合） | ACC001 多标的持仓 + portfolio_accounts 组合归属推导 |
+| 停牌 / 异常状态拦截 | STK008 模拟停牌 + ACC002 持仓全部冻结（available=0） |
+| 可卖数量 / 持仓可用性 | initial_positions 的 available / frozen 拆分 |
+| 保证金占用与水位 | futures/initial_balances（margin_occupied）+ 多空双向持仓 |
+| 期权到期 / 行权行为 | OPT001～004（欧式）与 OPT005/006（美式）的行为差异 |
+| 板块差异化规则 | stock 的 board 字段（主板 / 科创板 / 创业板 / 北交所样本） |
+| 业务隔离（权限类规则） | 业务目录边界 + 账户 market 与账户类型 |
+| 价格精度 / 申报单位 | 各目录 price_tick（0.001～10）与 lot_size 差异样本 |
+
 期货 / 期权合约具有时效性：合约最后交易日、期权到期日到期后应将 status 改为 EXPIRED 并补充新合约样本（走 CONTRIBUTING 流程）。各业务目录数据基准日期见 CHANGELOG。
 
-## 6. 程序读取示例
+## 6. 程序化使用与自动化测试（数据契约）
+
+自动化测试可以把本数据集当作稳定的**数据契约 + 环境种子**来消费：
+
+- **ID 是稳定主键**：一旦分配永不复用，除 `status` 生命周期外属性不变；用例断言引用 ID（如 `STK001`），不要依赖名称或行序。
+- **读取约定**：编码用 `utf-8-sig`（兼容 BOM）；证券代码、账户编号按字符串处理，禁止转数值；金额、价格用十进制类型（如 Python `decimal.Decimal`）转换，禁止二进制浮点。
+- **初始状态即种子**：`initial_balances.csv` / `initial_positions.csv` 就是自动化环境中账户资金与持仓的初始化输入，也是用例前置条件的断言基线。
+- **目录即隔离单元**：按业务目录加载各自数据集；测试的扩展数据在运行时合成，不修改仓库文件。
+- **校验先行**：CI 第一步运行 `python3 tools/validate.py`，确认数据基线有效后再执行用例；合约类标的注意 `last_trade_date` / `expiry_date` 时效性。
+
+读取示例：
 
 ```python
 import csv
@@ -92,4 +117,4 @@ with open("stock/instruments.csv", encoding="utf-8-sig", newline="") as f:
 codes = {row["instrument_id"]: row["security_code"] for row in instruments}
 ```
 
-要点：编码用 `utf-8-sig`（兼容 BOM）；代码与编号字段按字符串处理，禁止转数值。
+完整的 pytest fixture 与用例写法见 [examples.md 示例四](examples.md)；Java / C++ 等语言同理：按字符串读取代码列、按十进制读取金额列即可。
